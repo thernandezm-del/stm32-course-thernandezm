@@ -17,8 +17,8 @@
  *   LED de estado           PH1             LED del shield, salida (TIM4)
  *   Terminal                PA2 / PA3       USART2 TX/RX por el ST-LINK (USB), 115200 8N1
  *   MCO1                    PA8 (D7)        salida de reloj, al osciloscopio
- *   Joystick VRx (eje Y)    PA4 (A2)        ADC1_IN4; A0 (PA0) se dañó
- *   Joystick VRy (eje X)    PA1 (A1)        ADC1_IN1
+ *   Joystick VRx (eje X)    PA4 (A2)        ADC1_IN4; A0 (PA0) se dañó
+ *   Joystick VRy (eje Y)    PA1 (A1)        ADC1_IN1
  *   Joystick SW             PA10 (D2)       EXTI10 con pull-up interno
  *   Joystick VCC / GND      3V3 / GND
  *   I2C1 SCL / SDA          PB8 (D15) / PB9 (D14)   bus compartido por el RTC y el LCD

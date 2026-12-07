@@ -14,8 +14,8 @@ Marcar cada casilla. Si algo falla, anotar lo que se ve y seguir con el resto.
 | | SQ (onda cuadrada) | al osciloscopio, con pull-up de 10 kΩ a 3,3 V | — |
 | | BAT | batería LIR2032 (2,0 a 3,5 V en BAT-GND) | — |
 | Joystick | VCC / GND | 3V3 / GND | — |
-| | VRx (eje Y del montaje) | PA4 | A2 (A0 dañado) |
-| | VRy (eje X del montaje) | PA1 | A1 |
+| | VRx (eje X) | PA4 | A2 (A0 dañado) |
+| | VRy (eje Y) | PA1 | A1 |
 | | SW | PA10 | D2 |
 | Servo SG90 | rojo / marrón | 5 V **externos** / GND (común con la Nucleo) | — |
 | | naranja (señal) | PA6 | D12 |
@@ -83,4 +83,4 @@ Generador: senoidal, offset 1,65 V, 1 Vpp, conectado a PA4 (A2).
 
 ## Notas del montaje
 - El primer módulo RTC estaba dañado (respondía, pero su cristal no oscilaba). Con otro módulo funciona; el código no cambió.
-- A0 (PA0) se dañó: el eje Y del joystick y el generador van ahora en A2 (PA4, ADC1_IN4).
+- A0 (PA0) se dañó: el eje X (VRx) del joystick y el generador van ahora en A2 (PA4, ADC1_IN4).

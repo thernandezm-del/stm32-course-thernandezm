@@ -28,15 +28,16 @@
 
 #define JOY_DEFAULT_RATE_HZ  1000U  /* frecuencia de muestreo al arrancar */
 #define JOY_TIM_TICK_HZ  1000000U   /* TIM2 cuenta a 1 MHz: 1 tick = 1 us */
-#define JOY_CHANNELS     2U         /* rank 1 = PA4 (eje Y) y rank 2 = PA1 (eje X) */
+#define JOY_CHANNELS     2U         /* rank 1 = PA4 (eje X) y rank 2 = PA1 (eje Y) */
 #define JOY_PORT         GPIOA      /* los dos ejes están en el puerto A */
 #define JOY_PIN_IN4      GPIO_PIN_4 /* PA4 = ADC1_IN4 (A2 del Arduino; A0 se dañó) */
 #define JOY_PIN_IN1      GPIO_PIN_1 /* PA1 = ADC1_IN1 (A1 del Arduino) */
-/* Ejes del montaje: el joystick está girado, así que el eje X (izquierda y
- * derecha) llega por PA1 y el Y por PA4. Son posiciones en joy_samples:
- * [0] = rank 1 = PA4 y [1] = rank 2 = PA1. */
-#define JOY_INDEX_X      1U
-#define JOY_INDEX_Y      0U
+/* Ejes del montaje: VRx (PA4) da el eje X (izquierda y derecha) y VRy (PA1)
+ * el eje Y (arriba y abajo). Son posiciones en joy_samples:
+ * [0] = rank 1 = PA4 y [1] = rank 2 = PA1. Si el joystick se monta girado
+ * 90 grados, basta con intercambiar estos dos valores. */
+#define JOY_INDEX_X      0U
+#define JOY_INDEX_Y      1U
 /* Si un eje sale al revés (derecha se ve como izquierda), poner su define en
  * 1: la lectura se refleja como 4095 - valor. */
 #define JOY_INVERT_X     0U
@@ -95,8 +96,8 @@ bool joystick_read(uint16_t *x_raw, uint16_t *y_raw)
     if (!joy_started) {
         return false;                  /* nadie llamó a joystick_init() */
     }
-    *x_raw = joy_samples[JOY_INDEX_X];   /* PA1: izquierda y derecha en el montaje */
-    *y_raw = joy_samples[JOY_INDEX_Y];   /* PA4: arriba y abajo en el montaje */
+    *x_raw = joy_samples[JOY_INDEX_X];   /* PA4 (VRx): izquierda y derecha */
+    *y_raw = joy_samples[JOY_INDEX_Y];   /* PA1 (VRy): arriba y abajo */
     if (JOY_INVERT_X != 0U) {
         *x_raw = (uint16_t)(JOY_ADC_FULL_SCALE - *x_raw);
     }

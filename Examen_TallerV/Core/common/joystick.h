@@ -5,7 +5,7 @@
  * sin que intervenga la CPU.
  * Dos usos:
  *   - Joystick: el DMA deja siempre el último par de muestras; joystick_read()
- *     lo entrega ya con los ejes del montaje (X = PA1, Y = PA4).
+ *     lo entrega ya con los ejes del montaje (X = PA4, Y = PA1).
  *   - Captura (punto 5c del examen): 512 muestras seguidas de cada canal,
  *     guardadas por pin (PA4 y PA1), para presentarlas con adcdump (5d).
  */
