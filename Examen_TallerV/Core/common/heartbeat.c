@@ -18,7 +18,7 @@
 #define HB_TIM       TIM4          /* timer del LED de estado (16 bits, en APB1) */
 #define HB_TICK_HZ   10000U        /* el contador avanza a 10 kHz: 1 tick = 0,1 ms */
 #define HB_LED_PORT  GPIOH         /* puerto del LED del shield */
-#define HB_LED_PIN   GPIO_PIN_1    /* PH1 */
+#define HB_LED_PIN   GPIO_PIN_1    /* PH1*/
 
 static TIM_HandleTypeDef htim_hb;  /* static: solo este archivo puede tocarlo */
 static volatile uint32_t hb_period_ms;   /* intervalo actual en ms, lo consulta el comando info */
@@ -38,7 +38,7 @@ void heartbeat_init(uint32_t toggle_ms)
     __HAL_RCC_GPIOH_CLK_ENABLE();
     __HAL_RCC_TIM4_CLK_ENABLE();
 
-    /* 2. Pin del LED */
+    /* 2. Configura el pin del LED */
     gpio.Pin   = HB_LED_PIN;              /* PH1 */
     gpio.Mode  = GPIO_MODE_OUTPUT_PP;     /* salida push-pull: el pin pone 0 V o 3,3 V */
     gpio.Pull  = GPIO_NOPULL;             /* una salida no necesita resistencia interna */
@@ -59,7 +59,7 @@ void heartbeat_init(uint32_t toggle_ms)
      * el contador nunca queda por encima del nuevo límite al cambiarlo. */
     htim_hb.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
     if (HAL_TIM_Base_Init(&htim_hb) != HAL_OK) {   /* escribe PSC y ARR en TIM4 */
-        Error_Handler();
+        Error_Handler(); 
     }
 
     /* 4. Interrupción: primero el NVIC, luego se arranca el timer con su interrupción de actualización */
@@ -114,6 +114,7 @@ void TIM4_IRQHandler(void)
  */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
+    /*El callback es uno solo para todos los timers en HAL se debe saber cual timer llamó a la interrupción*/
     if (htim->Instance == HB_TIM) {    /* solo responde al timer del latido */
         HAL_GPIO_TogglePin(HB_LED_PORT, HB_LED_PIN);   /* invierte el estado de PH1 */
     }

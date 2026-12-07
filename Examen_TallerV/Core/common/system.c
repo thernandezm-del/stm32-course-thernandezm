@@ -28,34 +28,55 @@ static void system_lse_start(void);
  */
 void SystemClock_Config(void)
 {
-    RCC_OscInitTypeDef osc = {0};   /* configuración de osciladores y PLL, todo en cero */
-    RCC_ClkInitTypeDef clk = {0};   /* configuración de SYSCLK y de los buses, todo en cero */
+    /* Estructura para configurar los osciladores y el PLL, recibe los parámetros de
+     * configuración que recibe la función y los pasa a la HAL para que haga el 
+     * trabajo de hardware. 
+     */
+    RCC_OscInitTypeDef osc = {0};   
+    RCC_ClkInitTypeDef clk = {0};   
 
-    /* 1. Regulador en escala 1: es obligatorio para trabajar por encima de 84 MHz */
-    __HAL_RCC_PWR_CLK_ENABLE();      /* reloj del bloque PWR, sin él no se puede escribir su registro */
-    __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);   /* escala 1: hasta 100 MHz */
+    /* 1. Regulador en escala 1: es obligatorio para trabajar por encima de 84 MHz 
+     * para permitir que haya más voltaje y los transistores cambien más rápido de estado
+     * debido a sus capacitancias.
+     */
+
+    __HAL_RCC_PWR_CLK_ENABLE(); /* reloj del bloque periférico PWR, sin él no se pueden escribir sus registros
+                                 * de configuración.
+                                 */
+    __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);   /* Se configura la escala de voltaje 
+                                                                      * más alta para lo ya mencionado de los
+                                                                      * transistores y sus capacitancias.
+                                                                      * Esta corresponde a la escala "1"
+                                                                      */
+    /*Se modifica el PWR (power control register "5") que está en el reference manual, los bits de VOS
+    y se cambia al modo 1 de más voltaje */
 
     /* 2. PLL desde el HSI: 16 MHz / 16 * 200 / 2 = 100 MHz
      * Ojo: el HSI es un oscilador RC interno, menos preciso que un cristal
      * (alrededor de 1 %), pero alcanza de sobra para la UART a 115200.
      * La placa no tiene cristal HSE, por eso todo sale del HSI. */
-    osc.OscillatorType      = RCC_OSCILLATORTYPE_HSI;      /* solo se configura el HSI (no se usa HSE) */
+    osc.OscillatorType      = RCC_OSCILLATORTYPE_HSI;      /* solo se configura el HSI-ON (no se usa HSE-OFF) */
     osc.HSIState            = RCC_HSI_ON;                  /* el HSI sigue encendido: alimenta al PLL */
     osc.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;  /* ajuste de fábrica del HSI */
     osc.PLL.PLLState        = RCC_PLL_ON;                  /* enciende el PLL */
     osc.PLL.PLLSource       = RCC_PLLSOURCE_HSI;           /* el PLL toma los 16 MHz del HSI */
+    /*Se configura el PLL, se configura el valor que queremos, con estos numeros se maneja, se divide o multiplica
+     * de acuerdo a la frecuencia que se quiera, MNP, Q configura la de USB que debe ser de 48 MHz.
+     */
     osc.PLL.PLLM            = 16U;     /* 16 MHz / 16 = 1 MHz a la entrada del VCO (debe estar entre 1 y 2 MHz) */
     osc.PLL.PLLN            = 200U;    /* 1 MHz * 200 = 200 MHz en el VCO (rango permitido: 100 a 432 MHz) */
     osc.PLL.PLLP            = RCC_PLLP_DIV2;   /* 200 MHz / 2 = 100 MHz para SYSCLK */
     osc.PLL.PLLQ            = 5U;      /* salida para USB/SDIO (200 / 5 = 40 MHz); en este proyecto no se usa */
+    /*Se verifica si el PLL se configuró correctamente, sino cae al HANDLER del error*/
     if (HAL_RCC_OscConfig(&osc) != HAL_OK) {
         Error_Handler();               /* el PLL no enganchó: no tiene sentido seguir */
     }
 
-    /* 3. Buses: AHB /1 = 100 MHz, APB1 /2 = 50 MHz, APB2 /1 = 100 MHz; 3 estados de espera en la flash */
+    /* 3. Los Buses: AHB /1 = 100 MHz, APB1 /2 = 50 MHz, APB2 /1 = 100 MHz; 3 estados de espera en la flash */
     clk.ClockType      = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK |
                          RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;   /* se configuran los cuatro relojes */
     clk.SYSCLKSource   = RCC_SYSCLKSOURCE_PLLCLK;   /* SYSCLK deja el HSI y pasa a la salida del PLL */
+    /*Acá en base al reloj configurado se escogen los diferentes divisores para cada bus (cada uno tiene su propia frecuencia)*/
     clk.AHBCLKDivider  = RCC_SYSCLK_DIV1;           /* HCLK = 100 MHz: CPU, SysTick, DMA y GPIO */
     clk.APB1CLKDivider = RCC_HCLK_DIV2;             /* PCLK1 = 50 MHz: el máximo permitido para APB1 */
     clk.APB2CLKDivider = RCC_HCLK_DIV1;             /* PCLK2 = 100 MHz: de aquí sale el reloj del ADC */
@@ -228,7 +249,7 @@ static void system_lse_start(void)
 {
     RCC_OscInitTypeDef osc = {0};   /* todo en cero: PLL.PLLState = RCC_PLL_NONE, el PLL no se toca */
 
-    HAL_PWR_EnableBkUpAccess();     /* DBP = 1: se puede escribir en RCC_BDCR */
+    HAL_PWR_EnableBkUpAccess();     /* DBP = 1: se puede escribir en RCC_BDCR se baja la protección precisamente para esto */
     osc.OscillatorType = RCC_OSCILLATORTYPE_LSE;   /* esta llamada solo configura el LSE */
     osc.LSEState       = RCC_LSE_ON;               /* LSEON = 1: arranca el oscilador del cristal */
     lse_ready = (HAL_RCC_OscConfig(&osc) == HAL_OK);   /* HAL_OK solo si LSERDY se puso en 1 a tiempo */
