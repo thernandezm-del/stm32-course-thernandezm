@@ -60,14 +60,14 @@ void SystemClock_Config(void)
     osc.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;  /* ajuste de fábrica del HSI */
     osc.PLL.PLLState        = RCC_PLL_ON;                  /* enciende el PLL */
     osc.PLL.PLLSource       = RCC_PLLSOURCE_HSI;           /* el PLL toma los 16 MHz del HSI */
-    /*Se configura el PLL, se configura el valor que queremos, con estos numeros se maneja, se divide o multiplica
+    /*Se configura el PLL, se configura el valor que queremos, con estos números se maneja, se divide o multiplica
      * de acuerdo a la frecuencia que se quiera, MNP, Q configura la de USB que debe ser de 48 MHz.
      */
     osc.PLL.PLLM            = 16U;     /* 16 MHz / 16 = 1 MHz a la entrada del VCO (debe estar entre 1 y 2 MHz) */
     osc.PLL.PLLN            = 200U;    /* 1 MHz * 200 = 200 MHz en el VCO (rango permitido: 100 a 432 MHz) */
     osc.PLL.PLLP            = RCC_PLLP_DIV2;   /* 200 MHz / 2 = 100 MHz para SYSCLK */
     osc.PLL.PLLQ            = 5U;      /* salida para USB/SDIO (200 / 5 = 40 MHz); en este proyecto no se usa */
-    /*Se verifica si el PLL se configuró correctamente, sino cae al HANDLER del error*/
+    /*Se verifica si el PLL se configuró correctamente; si no, cae al HANDLER del error*/
     if (HAL_RCC_OscConfig(&osc) != HAL_OK) {
         Error_Handler();               /* el PLL no enganchó: no tiene sentido seguir */
     }

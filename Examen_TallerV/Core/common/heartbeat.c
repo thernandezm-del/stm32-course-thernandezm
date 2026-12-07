@@ -114,7 +114,7 @@ void TIM4_IRQHandler(void)
  */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-    /*El callback es uno solo para todos los timers en HAL se debe saber cual timer llamó a la interrupción*/
+    /*El callback es uno solo para todos los timers en HAL se debe saber cuál timer llamó a la interrupción*/
     if (htim->Instance == HB_TIM) {    /* solo responde al timer del latido */
         HAL_GPIO_TogglePin(HB_LED_PORT, HB_LED_PIN);   /* invierte el estado de PH1 */
     }
