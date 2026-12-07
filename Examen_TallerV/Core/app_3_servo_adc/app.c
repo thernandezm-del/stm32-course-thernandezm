@@ -387,7 +387,7 @@ static void uart2_init(void)
     huart2.Init.StopBits     = UART_STOPBITS_1;      /* 1 bit de parada */
     huart2.Init.Parity       = UART_PARITY_NONE;     /* sin paridad */
     huart2.Init.Mode         = UART_MODE_TX_RX;      /* habilita transmisor y receptor */
-    huart2.Init.HwFlowCtl    = UART_HWCONTROL_NONE;  /* sin RTS/CTS para detener mientras se recibe bien*/
+    huart2.Init.HwFlowCtl    = UART_HWCONTROL_NONE;  /* sin RTS/CTS */
     huart2.Init.OverSampling = UART_OVERSAMPLING_16; /* 16 muestras por bit */
     if (HAL_UART_Init(&huart2) != HAL_OK) {
         Error_Handler();

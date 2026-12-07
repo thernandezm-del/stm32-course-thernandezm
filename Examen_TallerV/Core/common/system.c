@@ -61,7 +61,7 @@ void SystemClock_Config(void)
     osc.PLL.PLLState        = RCC_PLL_ON;                  /* enciende el PLL */
     osc.PLL.PLLSource       = RCC_PLLSOURCE_HSI;           /* el PLL toma los 16 MHz del HSI */
     /*Se configura el PLL, se configura el valor que queremos, con estos números se maneja, se divide o multiplica
-     * de acuerdo a la frecuencia que se quiera, MNP, Q configura la de USB que debe ser de 48 MHz.
+     * de acuerdo a la frecuencia que se quiera con M, N y P.
      */
     osc.PLL.PLLM            = 16U;     /* 16 MHz / 16 = 1 MHz a la entrada del VCO (debe estar entre 1 y 2 MHz) */
     osc.PLL.PLLN            = 200U;    /* 1 MHz * 200 = 200 MHz en el VCO (rango permitido: 100 a 432 MHz) */
