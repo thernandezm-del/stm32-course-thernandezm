@@ -41,7 +41,7 @@
 /* Si un eje sale al revés (derecha se ve como izquierda), poner su define en
  * 1: la lectura se refleja como 4095 - valor. */
 #define JOY_INVERT_X     0U
-#define JOY_INVERT_Y     0U
+#define JOY_INVERT_Y     1U   /* con el montaje nuevo, arriba llegaba como abajo */
 #define JOY_CAPTURE_BUF_LEN  (JOY_CAPTURE_LEN * JOY_CHANNELS)   /* 1024 datos intercalados */
 
 static ADC_HandleTypeDef hadc1;          /* static: solo este archivo lo usa */
